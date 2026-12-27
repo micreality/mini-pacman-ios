@@ -27,4 +27,19 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         TARGETED_DEVICE_FAMILY: "1,2"
     scheme:
-      testTargets: []
+      testTargets:
+        - MiniPacManTests
+
+  MiniPacManTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: MiniPacManTests
+    dependencies:
+      - target: MiniPacMan
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.micreality.minipacman.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/MiniPacMan.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/MiniPacMan"
+        BUNDLE_LOADER: "$(TEST_HOST)"

@@ -25,6 +25,36 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
+      - name: Pick available iPhone Simulator
+        id: sim
+        run: |
+          SIM_ID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          candidates = []
+          for runtime, devices in sorted(data.items(), reverse=True):
+              if "iOS" not in runtime:
+                  continue
+              for d in devices:
+                  if d.get("isAvailable") and d["name"].startswith("iPhone"):
+                      candidates.append((runtime, d["name"], d["udid"]))
+          if not candidates:
+              sys.exit("No available iPhone simulator found")
+          chosen = candidates[0]
+          print(f"Chosen simulator: {chosen[1]} ({chosen[0]}) -> {chosen[2]}", file=sys.stderr)
+          print(chosen[2])
+          ')
+          echo "udid=$SIM_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Run unit tests on iOS Simulator
+        run: |
+          xcodebuild test \
+            -project MiniPacMan.xcodeproj \
+            -scheme MiniPacMan \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build-sim \
+            CODE_SIGNING_ALLOWED=NO
+
       - name: Build unsigned iOS app (Release)
         run: |
           xcodebuild \
